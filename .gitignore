@@ -1,0 +1,7 @@
+# sorties locales
+*.log
+installation.json
+
+# fichiers Windows
+Thumbs.db
+desktop.ini
