@@ -62,6 +62,14 @@ $script:OffByDefault = @(
     'AMD', 'Intel', 'NVIDIA', 'DirectXRedist', 'GameInputRedist', 'Drivers', 'NVIDIA Corporation'
 )
 
+function Get-AceSid {
+    # Traduit l'identite d'une ACE en SID : le nom affiche depend de la langue
+    # de Windows, le SID non.
+    param($Ace)
+    try { return $Ace.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value }
+    catch { return $Ace.IdentityReference.Value }
+}
+
 function Test-CanElevate {
     # L'interface tourne volontairement SANS elevation : c'est ce qui permet au
     # verrou du mot de passe de tomber AVANT l'UAC. On ne regarde donc pas si le
@@ -147,10 +155,15 @@ function Get-BlockableTargets {
         if (-not (Test-Path $root)) { continue }
         foreach ($d in (Get-ChildItem $root -Directory -Force -ErrorAction SilentlyContinue)) {
             $acc = try { (Get-Acl $d.FullName).Access } catch { @() }
+            # Par SID, et non par nom : S-1-5-32-545 = Utilisateurs,
+            # S-1-5-11 = Utilisateurs authentifies, S-1-1-0 = Tout le monde.
+            # Ces trois groupes incluent le compte du bac a sable, et leurs noms
+            # changent avec la langue de Windows.
+            $groupesLarges = @('S-1-5-32-545', 'S-1-5-11', 'S-1-1-0')
             $writable = $acc | Where-Object {
                 $_.AccessControlType -eq 'Allow' -and
-                ($_.IdentityReference.Value.EndsWith('\Utilisateurs') -or $_.IdentityReference.Value.EndsWith('\Users')) -and
-                ($_.FileSystemRights -match 'FullControl|Modify|Write')
+                ($_.FileSystemRights -match 'FullControl|Modify|Write') -and
+                ($groupesLarges -contains (Get-AceSid $_))
             }
             if ($writable) {
                 $out.Add([pscustomobject]@{

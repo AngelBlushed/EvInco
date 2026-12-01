@@ -63,8 +63,9 @@ dossiers système ne sont jamais proposés : un programme doit être lisible pou
 s'exécuter, les fermer rendrait le compte inutilisable.
 
 En revanche, EvInco détecte les sous-dossiers de `Program Files` **ouverts en
-écriture à tout utilisateur** et les propose cochés, avec la mention
-« recommandé ». Ce sont les plus dangereux : un programme du bac à sable peut y
+écriture à un groupe large** — `Utilisateurs`, `Utilisateurs authentifiés` ou
+`Tout le monde` — et les propose cochés, avec la mention « recommandé ». La
+détection se fait par SID, donc indépendamment de la langue de Windows. Ce sont les plus dangereux : un programme du bac à sable peut y
 remplacer un exécutable que vous lancerez ensuite avec vos droits
 d'administrateur, et contourner tout le cloisonnement sans jamais croiser un UAC.
 
