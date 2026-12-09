@@ -2,6 +2,12 @@
 *.log
 installation.json
 
+# compilation .NET
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+
 # fichiers Windows
 Thumbs.db
 desktop.ini
