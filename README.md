@@ -25,7 +25,7 @@ trouve rien à voler.
 |---|---|
 | **Compte** | Utilisateur standard, hors du groupe Administrateurs |
 | **Dossiers** | Un **refus explicite** par dossier coché. Le compte reçoit « Accès refusé », sans bouton « Continuer » exploitable |
-| **Steam** | Installation neuve et séparée, sans aucun fichier de session de votre compte |
+| **Steam** | L'installation existante est partagée avec le compte cloisonné : même bibliothèque des deux côtés, aucune copie des jeux. Les identifiants restent protégés (voir plus bas) |
 | **Discord** | Posé à la première ouverture de la session, dans le bon profil |
 | **Zen Browser** | Téléchargé depuis le dépôt officiel, ou réutilisé s'il est déjà présent |
 | **Bureau public** | Ses raccourcis passent sur votre bureau, donc disparaissent du bac à sable sans que vous perdiez quoi que ce soit |
@@ -70,6 +70,26 @@ remplacer un exécutable que vous lancerez ensuite avec vos droits
 d'administrateur, et contourner tout le cloisonnement sans jamais croiser un UAC.
 
 ---
+
+## Steam, la seule exception
+
+Steam reste à son emplacement standard et le compte cloisonné y reçoit une
+**autorisation explicite**, sur le dossier et sur chaque bibliothèque déclarée
+dans `libraryfolders.vdf`. Les deux comptes voient donc la même installation,
+sans dupliquer un seul jeu — et cette autorisation l'emporte sur le refus posé
+sur un disque entier, ce qui laisse passer une bibliothèque sur `D:` sans
+rouvrir le reste du disque.
+
+Mais le dossier Steam contient aussi `config\loginusers.vdf` et
+`config\config.vdf` : les jetons de session, qui suffisent à entrer sur un
+compte **sans mot de passe ni double authentification**. EvInco repose donc un
+**refus explicite** sur `config\` et `userdata\`.
+
+Un refus explicite l'emporte sur une autorisation. Résultat : les jeux sont
+partagés, les identifiants ne le sont pas.
+
+Une bibliothèque ajoutée après l'installation devra être autorisée de la même
+façon — EvInco le signale dans son journal.
 
 ## Tout annuler
 

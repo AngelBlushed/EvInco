@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "BppnhRm9S9w=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Eve\\Documents\\EvInco\\Panel\\EvIncoPanel.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Eve\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.31\\microsoft.net.illink.tasks.8.0.31.nupkg.sha512",
+    "C:\\Users\\Eve\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.31\\microsoft.netcore.app.runtime.win-x64.8.0.31.nupkg.sha512",
+    "C:\\Users\\Eve\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.31\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.31.nupkg.sha512",
+    "C:\\Users\\Eve\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.31\\microsoft.aspnetcore.app.runtime.win-x64.8.0.31.nupkg.sha512"
+  ],
+  "logs": []
+}

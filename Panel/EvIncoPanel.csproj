@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>annotations</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>EvIncoPanel</AssemblyName>
+    <RootNamespace>EvIncoPanel</RootNamespace>
+    <Version>1.1.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>EvInco.ico</ApplicationIcon>
+    <AssemblyTitle>EvInco — panneau</AssemblyTitle>
+    <Company>EvInco</Company>
+    <Product>EvInco</Product>
+    <NeutralLanguage>fr</NeutralLanguage>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      UseWindowsForms + ImplicitUsings importent System.Windows.Forms et
+      System.Drawing partout, ce qui rend Application, MessageBox et Color
+      ambigus avec leurs homonymes WPF. On retire ces imports implicites :
+      le peu de WinForms utilise (icone de notification, selecteur de dossier)
+      passe par l'alias Forms ou par un nom complet.
+    -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>
