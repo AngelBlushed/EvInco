@@ -28,6 +28,7 @@ trouve rien à voler.
 | **Steam** | L'installation existante est partagée avec le compte cloisonné : même bibliothèque des deux côtés, aucune copie des jeux. Les identifiants restent protégés (voir plus bas) |
 | **Discord** | Posé à la première ouverture de la session, dans le bon profil |
 | **Zen Browser** | Téléchargé depuis le dépôt officiel, ou réutilisé s'il est déjà présent |
+| **Dossier de partage** | `C:\Partage`, la seule passerelle entre les deux comptes : un dossier où vous déposez (lecture seule pour lui), un autre où il dépose |
 | **Bureau public** | Ses raccourcis passent sur votre bureau, donc disparaissent du bac à sable sans que vous perdiez quoi que ce soit |
 
 Les trois applications viennent de leurs **sources officielles** : Valve,
@@ -90,6 +91,25 @@ partagés, les identifiants ne le sont pas.
 
 Une bibliothèque ajoutée après l'installation devra être autorisée de la même
 façon — EvInco le signale dans son journal.
+
+## Le dossier de partage
+
+EvInco crée `C:\Partage` avec deux sous-dossiers, et **deux sens séparés** :
+
+- `Vers-<compte>` — vous y déposez, le compte cloisonné peut seulement **lire**
+- `Depuis-<compte>` — il y dépose, vous y lisez
+
+La séparation n'est pas cosmétique. Si le compte cloisonné pouvait écrire là où
+*vous* déposez, il y laisserait un exécutable piégé que vous lanceriez ensuite
+avec vos droits d'administrateur — et tout le cloisonnement tomberait. D'où la
+seule règle à retenir, rappelée dans le `A-LIRE.txt` du dossier : **ne lancez
+jamais un exécutable depuis `Depuis-<compte>`** avec votre session.
+
+L'héritage de `C:\` est coupé sur ces dossiers : ils ne dépendent que des
+permissions qu'EvInco y pose.
+
+À la désinstallation, un dossier vide est supprimé ; un dossier qui contient
+encore vos fichiers est conservé, et seul l'accès du compte cloisonné est retiré.
 
 ## Tout annuler
 

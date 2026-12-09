@@ -513,6 +513,52 @@ function Invoke-Install {
         Write-Log "$($moved.Count) raccourci(s) deplace(s) vers votre bureau." 'ok'
     }
 
+    # ---------------------------------------------------------------- 5 bis
+    # Dossier de partage : la seule passerelle entre les deux comptes.
+    # Deux sens separes, volontairement. Si le bac a sable pouvait ecrire la ou
+    # VOUS deposez, il y planterait un executable que vous lanceriez ensuite
+    # avec vos droits d'administrateur : tout le cloisonnement tomberait.
+    Write-Log 'Dossier de partage' 'head'
+    $partage = New-Object System.Collections.Generic.List[string]
+    $racineP = Join-Path $env:SystemDrive 'Partage'
+    $vers    = Join-Path $racineP "Vers-$userName"
+    $depuis  = Join-Path $racineP "Depuis-$userName"
+    try {
+        foreach ($d in @($racineP, $vers, $depuis)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+        $moi = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+        foreach ($couple in @(@($racineP, 'ReadAndExecute'), @($vers, 'ReadAndExecute'), @($depuis, 'Modify'))) {
+            $aclP = Get-Acl -LiteralPath $couple[0]
+            $aclP.SetAccessRuleProtection($true, $false)      # on coupe l heritage de C:\
+            foreach ($a in @($aclP.Access)) { [void]$aclP.RemoveAccessRule($a) }
+            foreach ($s in @('S-1-5-18', 'S-1-5-32-544')) {
+                $aclP.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule(
+                    (New-Object System.Security.Principal.SecurityIdentifier $s), 'FullControl',
+                    'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+            }
+            $aclP.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule(
+                $moi, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+            $aclP.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule(
+                $sid, $couple[1], 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+            Set-Acl -LiteralPath $couple[0] -AclObject $aclP -ErrorAction Stop
+            $partage.Add($couple[0])
+        }
+        $notice = "DOSSIER DE PARTAGE`r`n==================`r`n`r`n" +
+                  "Vers-$userName : vous y deposez, $userName peut seulement LIRE et copier.`r`n" +
+                  "Il ne peut rien y ecrire, donc il ne peut pas y laisser un programme`r`n" +
+                  "piege que vous lanceriez avec vos droits.`r`n`r`n" +
+                  "Depuis-$userName : $userName y depose, vous recuperez.`r`n" +
+                  "Ne lancez JAMAIS un executable depuis ce dossier avec votre session :`r`n" +
+                  "c est le seul endroit ou il peut ecrire chez vous."
+        Set-Content -Path (Join-Path $racineP 'A-LIRE.txt') -Value $notice -Encoding UTF8
+        Write-Log "vous deposez dans $vers, il y lit seulement" 'ok'
+        Write-Log "il depose dans $depuis, vous y lisez" 'ok'
+        try {
+            $wsP = New-Object -ComObject WScript.Shell
+            $lnkP = $wsP.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) "Partage $userName.lnk"))
+            $lnkP.TargetPath = $vers; $lnkP.IconLocation = 'shell32.dll,146'; $lnkP.Save()
+        } catch { }
+    } catch { Write-Log "partage : $($_.Exception.Message)" 'err' }
+
     # ------------------------------------------------------------------ 6
     Write-Log 'Trace de l installation' 'head'
 
@@ -541,6 +587,7 @@ function Invoke-Install {
         Paths       = $applied.ToArray()
         MovedLinks  = $moved.ToArray()
         Granted     = $granted.ToArray()
+        Partage     = $partage.ToArray()
         SteamDir    = $steamDirFinal
         Tasks       = @('EvInco-PremierDemarrage')
     }
@@ -591,6 +638,25 @@ function Invoke-Revert {
             Set-Acl -LiteralPath $p -AclObject $acl -ErrorAction Stop
             Write-Log "partage retire : $p" 'ok'
         } catch { Write-Log "$p -> $($_.Exception.Message)" 'err' }
+    }
+
+    Write-Log 'Dossier de partage' 'head'
+    # du plus profond vers la racine, sinon un dossier parent n'est jamais vide
+    foreach ($p in (@($st.Partage) | Sort-Object -Property Length -Descending)) {
+        if (-not $p -or -not (Test-Path -LiteralPath $p)) { continue }
+        try {
+            $reste = Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue |
+                     Where-Object { $_.Name -ne 'A-LIRE.txt' }
+            if (-not $reste) {
+                Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction Stop
+                Write-Log "supprime : $p" 'ok'
+            } else {
+                $aclP = Get-Acl -LiteralPath $p
+                $aclP.PurgeAccessRules($sid)
+                Set-Acl -LiteralPath $p -AclObject $aclP -ErrorAction Stop
+                Write-Log "conserve, il contient vos fichiers ; acces retire : $p" 'warn'
+            }
+        } catch { Write-Log "$p -> $($_.Exception.Message)" 'warn' }
     }
 
     Write-Log 'Raccourcis du bureau public' 'head'
